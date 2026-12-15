@@ -1,0 +1,4 @@
+id,skill_id,version,input,expected,pass_criteria,source
+g-001,sk_fin_bid-review,1.2.0,"tender_doc=样例招标文件A.pdf; response_doc=样例响应A.pdf","报告包含全部 3 个预埋缺项；risk_list 中 2 项 high 命中","缺项召回率 100%；high 风险误报 ≤1",内部真实案例（已脱敏）
+g-002,sk_fin_bid-review,1.2.0,"tender_doc=样例招标文件B.pdf; response_doc=样例响应B.pdf","无缺项时输出「合规通过」且不虚构风险项","误报数 = 0",内部真实案例（已脱敏）
+g-003,sk_fin_bid-review,1.2.0,"tender_doc=超长招标文件C.pdf（>200页）; response_doc=响应C.pdf","分片解析后结果与人工核对一致；耗时 <10min","缺项召回率 ≥90%；耗时达标",边界用例（长文档）

@@ -1,0 +1,55 @@
+# Skill manifest v0.2（机读治理元数据）
+# 位置：<skill 根目录>/manifest.yaml；人读主体在同目录 SKILL.md（frontmatter: name / description）
+# 规则：新上架必填；存量资产 30 天内补齐；golden 变更必须发新版本，禁止原地改。
+# 完整字段说明见 03-Skill治理与跨平台分发.md §5
+
+skill_id: sk_fin_bid-review        # 申请值；上架后以 SkillHub 签发值为准（AgentOps 采集同一 ID）
+name: bid-review                    # 与 SKILL.md frontmatter 一致
+version: 1.2.0                      # 语义化版本（major.minor.patch）
+layer: 流程层                           # 固定流程层（工具层 / 场景层（agent）不走本规范）
+owner: zhangsan@msxf                # 负责人（具体人），对内容、评测、维护 SLA 负责
+
+summary:
+  value: 标书合规审查：对照技术要求逐项检查标书响应，输出缺项与风险清单
+  applicable: 有技术要求清单的标书审查场景（含投标文件自查、招标评审辅助）
+  not_applicable: 商务条款审查（走商务审查流程）；标书撰写（走方案生成 skill）
+
+io:
+  input:
+    - { name: tender_doc,   type: file, desc: 招标文件（pdf/docx，≤50MB） }
+    - { name: response_doc, type: file, desc: 标书响应文档（pdf/docx） }
+  output:
+    - { name: report,     type: file, desc: Markdown 审查报告（缺项表 + 风险分级） }
+    - { name: risk_list,  type: json, desc: 风险项列表 [{item, level: high|mid|low, ref}] }
+
+# ---- 资产属性两维：contains 定共享，handles 定调用方门槛（03 §4） ----
+contains: L1                        # 资产内含：示例/样本/阈值/口径；L0-L2，禁止 L3
+handles: L2                         # 运行时处理最高等级；调用方 G 级须 ≥ 此级对应等级
+
+deps:
+  tools:
+    - { name: doc-parse, via: mcp, optional: false }    # via: mcp | cli | api
+  external: []                      # 依赖的外部业务系统 API（无则空列表）
+  credentials:                      # 只写 key 不够，必须写模式（生产级只允许后两者）
+    - { key: feishu-doc-read, mode: user-delegated }    # user-delegated | service-account | platform-managed
+
+requires: [fs, network-egress]      # 宿主能力：fs/shell/browser/memory/scheduler/subagent/network-egress
+# targets 由 CI 用 requires ∩ 平台能力画像推导 + 人工确认；status: install | assemble | doc
+targets:
+  - { platform: agent-runtime,  status: install,  deps_ok: true }
+  - { platform: claude-code,    status: install,  deps_ok: true }
+  - { platform: doubao-partner, status: assemble, deps_ok: false, note: 插件+提示词+配置，人工组装一次 }
+
+# ---- 变体机制（03 §7.3）：同场景不同条线规则，用规则包，不 fork ----
+variant_of: null                    # 若为变体，填 base skill_id
+rulepack: null                      # 若为变体，填规则包路径，如 rulepacks/insurance.yaml
+# declared_diff: [规则阈值, 口径]    # 变体必须声明差异类型，未声明视为重复建设
+
+eval:
+  golden: evals/golden.csv          # 评测集路径（≥20 例）
+  cases: 24
+  pass_rate: 0.96                   # 最近一次回归通过率（下降 >5% 触发回滚）
+  last_run: 2026-11-20              # 最近运行时间
+
+tier: golden                        # sandbox（默认）| golden（推荐位）| deprecated（建关卡阶段交付）
+visibility: dept                    # private | team | dept | org；由 contains 推导上限，owner 可收窄不可放宽

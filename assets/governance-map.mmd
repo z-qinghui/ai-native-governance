@@ -1,0 +1,63 @@
+%% 企业 AI Native 治理地图（v0.2.0 · 2026-11-25）
+%% 编号约定：O=治理目标 · G=治理等级(探索/团队/生产) · GT=生命周期闸门 · T=模型能力档 · L=数据等级
+%% 一句话：数据定档、场景定档、工具自由；无登记不上线；默认允许 + 事后抽检
+flowchart TD
+    subgraph GOV["治理组织"]
+        LD["AI 治理负责人<br/>(安全 + AI 基建双签)"]
+        SEC["安全团队<br/>定级·出域·事件"]
+        INFRA["AI 基建团队<br/>MaaS/SkillHub/Runtime/Claw/AgentOps"]
+        BU["部门 AI 负责人 ×15<br/>登记·补登·季度复盘·复用推动"]
+        OWNER["Agent/Skill owner<br/>执行·周报·收益实测"]
+    end
+
+    subgraph LIFE["生命周期闸门 GT（02 篇）"]
+        GT0["登记关<br/>15min 自助 · 12 字段登记卡（探索级 6 项）"]
+        GT1["定级关<br/>仅 L2/L3 · 安全 1 人日<br/>输出 G 等级 + 可承载平台集合"]
+        GT2["上线检查<br/>探索级 免审 / 团队级 自动 / 生产级 十项 · ≤2 人日"]
+        GT3["季度复盘<br/>季度 + 90 天无调用自动归档"]
+    end
+
+    subgraph TIER["治理三级 G（01 篇）—— 由数据级/写权限/影响面判定，与角色无关"]
+        G1["探索级<br/>L0/L1 · 只读 · 个人小组<br/>免审 · 30 天过期"]
+        G2["团队级<br/>L2 或影响面到部门<br/>三项前置自动通过"]
+        G3["生产级<br/>L3 或写生产 或影响客户/公司<br/>十项准入 + 审计 + 沙箱"]
+    end
+
+    subgraph PLAT["承载平台 P × 形态 M（工具自由）"]
+        PL1["豆包工作伙伴<br/>三方托管 · 探索级/团队级 only"]
+        PL2["本地 CLI 裸跑<br/>个人本地 · 探索级/团队级 only"]
+        PL3["DevOps Claw 托管<br/>托管沙箱 · 可承载 生产级"]
+        PL4["Agent Runtime<br/>生产集群 · 生产级 推荐"]
+    end
+
+    subgraph ASSET["资产与模型（03/04 篇）"]
+        SHUB["SkillHub 单一事实源<br/>流程层（skill） = skill<br/>manifest + golden set<br/>三级交付: install/assemble/doc"]
+        MAAS["MaaS 统一出口<br/>域 IN：轻量档 轻量 / 主力档 主力 / 旗舰档 旗舰<br/>域 EX：主力档 主力 / 旗舰档 旗舰<br/>数据级锁域（L3 只 IN），旗舰档 锁预算"]
+    end
+
+    subgraph OPS["度量与仪式（05 篇）"]
+        TAI["飞书台账（人读主账）<br/>173 agent · 8 指标基线"]
+        WEEK["周报 + 成本 + 实测收益"]
+        MEET["月度 AI 资产经营会<br/>1h · 复用 TOP · 重复点名"]
+        KPI["KPI 报送<br/>复用计数 + 收益实测"]
+    end
+
+    GT0 --> GT1 --> GT2 --> RUN["上线运营"]
+    RUN --> GT3 --> TAI
+    GT1 -. "L2/L3 触发" .-> SEC
+    GT2 -. "核验" .-> INFRA
+    GT1 --> G1 & G2 & G3
+    G1 --> PL1 & PL2 & PL3 & PL4
+    G2 --> PL1 & PL2 & PL3 & PL4
+    G3 --> PL3 & PL4
+    PL1 & PL2 & PL3 & PL4 --> SHUB
+    PL1 & PL2 & PL3 & PL4 --> MAAS
+    SHUB --> TAI
+    MAAS --> TAI
+    TAI --> WEEK --> MEET
+    TAI --> KPI
+    MEET --> BU
+    BU --> OWNER
+    LD --> GOV
+    SEC --> GT1
+    INFRA --> GT2
